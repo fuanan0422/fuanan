@@ -14,19 +14,19 @@
             width: 100vw; height: 100vh;
             object-fit: cover;
             z-index: -1;
-            opacity: 0.5;          /* 调低不透明度，内容更清晰，可按喜好改 0.3~0.6 */
+            opacity: 0.5;
             pointer-events: none;
         }
 
         body {
-            background-color: #d4f0f0; /* 兜底底色，视频加载前显示 */
+            background-color: #d4f0f0;
             font-family: 'Courier New', 'Press Start 2P', 'Courier', monospace;
             display: flex; justify-content: center; align-items: center;
             min-height: 100vh; padding: 20px;
         }
 
         .pixel-box {
-            background-color: rgba(240, 251, 251, 0.9); /* 半透明，透出视频 */
+            background-color: rgba(240, 251, 251, 0.9);
             border: 5px solid #3a9b9b;
             box-shadow: 8px 8px 0 #1d6b6b, inset 0 0 0 4px #b2e0e0;
             max-width: 820px; width: 100%;
@@ -48,6 +48,7 @@
             filter: drop-shadow(1px 1px 0 #a0d4d4);
         }
 
+        /* 顶部装饰：2张图（11、12） */
         .pixel-dog {
             position: absolute; top: -32px; left: 50%; transform: translateX(-50%);
             display: flex; gap: 8px; align-items: center;
@@ -230,7 +231,7 @@
             display: flex; flex-direction: column; align-items: center; gap: 8px;
         }
 
-        /* 底部装饰 */
+        /* 底部装饰：3张图（13、14、15），与顶部不重复 */
         .deco-row {
             display: flex; justify-content: center; gap: 16px;
             margin: 16px 0 4px; filter: drop-shadow(3px 3px 0 #a0d4d4);
@@ -253,11 +254,10 @@
     </video>
 
     <div class="pixel-box">
-        <!-- 顶部：1.png 和 2.png 交替 -->
+        <!-- 顶部装饰：11、12 两张图，不重复 -->
         <div class="pixel-dog">
-            <img src="1.png" alt="黄色线条小狗" class="dog-icon">
-            <img src="2.png" alt="白色线条小狗" class="dog-icon">
-            <img src="1.png" alt="黄色线条小狗" class="dog-icon">
+            <img src="11.png" alt="线条小狗" class="dog-icon">
+            <img src="12.png" alt="线条小狗" class="dog-icon">
         </div>
 
         <div class="center">
@@ -343,7 +343,6 @@
             <div class="dog-popup-box" id="dogPopupBox">
                 <div class="dog-popup-content" id="dogPopupContent">
                     <div class="dog-popup-placeholder">
-                        <img src="1.png" alt="小狗" class="dog-popup-img" style="animation:none; max-width:100px; max-height:100px;">
                         <span>小狗在这里等你...</span>
                     </div>
                 </div>
@@ -380,12 +379,11 @@
             </div>
         </div>
 
-        <!-- 底部装饰 -->
+        <!-- 底部装饰：13、14、15 三张图，与顶部不重复 -->
         <div class="deco-row">
-            <img src="1.png" alt="黄色小狗" class="dog-icon">
-            <img src="2.png" alt="白色小狗" class="dog-icon">
-            <img src="1.png" alt="黄色小狗" class="dog-icon">
-            <img src="2.png" alt="白色小狗" class="dog-icon">
+            <img src="13.png" alt="线条小狗" class="dog-icon">
+            <img src="14.png" alt="线条小狗" class="dog-icon">
+            <img src="15.png" alt="线条小狗" class="dog-icon">
         </div>
     </div>
 
@@ -547,7 +545,6 @@
             initMessageBoard('her', 'lineDogHerMessages');
 
             // ===== 搜索彩蛋：图片映射 =====
-            // 4.png -> 安慰；10.png -> 想你；3、5、6、7、8、9 -> 随机
             const IMG_COMFORT = '4.png';
             const IMG_MISS = '10.png';
             const IMG_RANDOM = ['3.png', '5.png', '6.png', '7.png', '8.png', '9.png'];
@@ -584,7 +581,6 @@
                     dogPopupBox.classList.remove('active');
                     dogPopupContent.innerHTML = `
                         <div class="dog-popup-placeholder">
-                            <img src="1.png" alt="小狗" class="dog-popup-img" style="animation:none; max-width:100px; max-height:100px;">
                             <span>小狗在这里等你...</span>
                         </div>
                     `;
@@ -613,7 +609,6 @@
                     dogPopupBox.classList.remove('active');
                     dogPopupContent.innerHTML = `
                         <div class="dog-popup-placeholder">
-                            <img src="1.png" alt="小狗" class="dog-popup-img" style="animation:none; max-width:100px; max-height:100px;">
                             <span>小狗在这里等你...</span>
                         </div>
                     `;
