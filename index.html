@@ -5,597 +5,326 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>🐕 线条小狗小窝</title>
     <style>
-        /* ===== 全局蓝绿线条小狗风 ===== */
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            image-rendering: pixelated;
+        * { margin: 0; padding: 0; box-sizing: border-box; image-rendering: pixelated; }
+
+        /* ===== 背景视频 ===== */
+        .bg-video {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            object-fit: cover;
+            z-index: -1;
+            opacity: 0.5;          /* 调低不透明度，内容更清晰，可按喜好改 0.3~0.6 */
+            pointer-events: none;
         }
 
         body {
-            background-color: #d4f0f0;
-            background-image: 
-                linear-gradient(45deg, #c2e8e8 25%, transparent 25%),
-                linear-gradient(-45deg, #c2e8e8 25%, transparent 25%),
-                linear-gradient(45deg, transparent 75%, #c2e8e8 75%),
-                linear-gradient(-45deg, transparent 75%, #c2e8e8 75%);
-            background-size: 40px 40px;
-            background-position: 0 0, 0 20px, 20px -20px, -20px 0px;
+            background-color: #d4f0f0; /* 兜底底色，视频加载前显示 */
             font-family: 'Courier New', 'Press Start 2P', 'Courier', monospace;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            padding: 20px;
+            display: flex; justify-content: center; align-items: center;
+            min-height: 100vh; padding: 20px;
         }
 
-        /* 主卡片 */
         .pixel-box {
-            background-color: #f0fbfb;
+            background-color: rgba(240, 251, 251, 0.9); /* 半透明，透出视频 */
             border: 5px solid #3a9b9b;
-            border-radius: 0;
-            box-shadow: 
-                8px 8px 0 #1d6b6b,
-                inset 0 0 0 4px #b2e0e0;
-            max-width: 820px;
-            width: 100%;
-            padding: 25px 20px 30px;
-            position: relative;
+            box-shadow: 8px 8px 0 #1d6b6b, inset 0 0 0 4px #b2e0e0;
+            max-width: 820px; width: 100%;
+            padding: 25px 20px 30px; position: relative;
         }
 
-        /* 线条小狗装饰 */
+        /* 通用小狗头像 */
+        .dog-icon {
+            width: 28px; height: 28px;
+            object-fit: contain;
+            vertical-align: middle;
+            filter: drop-shadow(2px 2px 0 #a0d4d4);
+        }
+        .dog-icon-sm {
+            width: 22px; height: 22px;
+            object-fit: contain;
+            vertical-align: middle;
+            margin-right: 6px;
+            filter: drop-shadow(1px 1px 0 #a0d4d4);
+        }
+
         .pixel-dog {
-            position: absolute;
-            top: -28px;
-            left: 50%;
-            transform: translateX(-50%);
-            font-size: 40px;
+            position: absolute; top: -32px; left: 50%; transform: translateX(-50%);
+            display: flex; gap: 8px; align-items: center;
             filter: drop-shadow(3px 3px 0 #1d6b6b);
-            letter-spacing: 6px;
         }
+        .pixel-dog .dog-icon { width: 36px; height: 36px; }
 
-        .center {
-            text-align: center;
-        }
+        .center { text-align: center; }
 
-        /* 副标题 */
         .subhead {
-            text-align: center;
-            font-size: 1rem;
-            color: #1d6b6b;
-            background: #d4f0f0;
-            display: inline-block;
-            padding: 6px 18px;
-            border: 3px dashed #3a9b9b;
-            margin: 0 auto 22px;
-            letter-spacing: 1px;
-            font-weight: bold;
+            text-align: center; font-size: 1rem; color: #1d6b6b;
+            background: #d4f0f0; display: inline-block;
+            padding: 6px 18px; border: 3px dashed #3a9b9b;
+            margin: 0 auto 22px; letter-spacing: 1px; font-weight: bold;
             box-shadow: 3px 3px 0 #a0d4d4;
         }
 
-        /* ===== 颜色心情双人版 ===== */
-        .color-mood-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
-            margin-bottom: 22px;
-        }
-
+        /* ===== 颜色心情 ===== */
+        .color-mood-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 22px; }
         .color-mood-card {
-            background: #e0f5f5;
-            border: 4px solid #3a9b9b;
-            padding: 14px 10px 12px;
-            box-shadow: 5px 5px 0 #7ec8c8;
+            background: #e0f5f5; border: 4px solid #3a9b9b;
+            padding: 14px 10px 12px; box-shadow: 5px 5px 0 #7ec8c8;
         }
-
         .color-mood-title {
-            font-size: 1.05rem;
-            font-weight: bold;
-            color: #1d6b6b;
-            margin-bottom: 10px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            justify-content: center;
+            font-size: 1.05rem; font-weight: bold; color: #1d6b6b;
+            margin-bottom: 10px; display: flex; align-items: center; gap: 6px; justify-content: center;
         }
-
-        .color-buttons {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 7px;
-            justify-content: center;
-            margin-bottom: 8px;
-        }
-
+        .color-buttons { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; margin-bottom: 8px; }
         .color-btn {
-            width: 44px;
-            height: 44px;
-            border: 3px solid #3a9b9b;
-            cursor: pointer;
-            border-radius: 0;
-            box-shadow: 3px 3px 0 #7ec8c8;
-            transition: 0.05s linear;
-            image-rendering: pixelated;
-            padding: 0;
-            position: relative;
+            width: 40px; height: 40px; border: 3px solid #3a9b9b; cursor: pointer;
+            box-shadow: 3px 3px 0 #7ec8c8; transition: 0.05s linear; padding: 0;
         }
-
-        .color-btn:active {
-            transform: translate(3px, 3px);
-            box-shadow: 0 0 0 #7ec8c8;
-        }
-
-        .color-btn.selected {
-            border: 4px solid #1d6b6b;
-            box-shadow: 2px 2px 0 #1d6b6b;
-            transform: translate(2px, 2px);
-        }
-
+        .color-btn:active { transform: translate(3px, 3px); box-shadow: 0 0 0 #7ec8c8; }
+        .color-btn.selected { border: 4px solid #1d6b6b; box-shadow: 2px 2px 0 #1d6b6b; transform: translate(2px, 2px); }
         .color-display {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            background: #f0fbfb;
-            border: 3px solid #3a9b9b;
-            padding: 6px 10px;
-            box-shadow: inset 3px 3px 0 #d4f0f0;
-            margin-top: 5px;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            background: #f0fbfb; border: 3px solid #3a9b9b; padding: 6px 10px;
+            box-shadow: inset 3px 3px 0 #d4f0f0; margin-top: 5px;
         }
+        .color-swatch-big { width: 28px; height: 28px; border: 2px solid #1d6b6b; box-shadow: 2px 2px 0 #7ec8c8; }
+        .color-label { font-size: 0.85rem; font-weight: bold; color: #1d6b6b; letter-spacing: 0.5px; }
 
-        .color-swatch-big {
-            width: 28px;
-            height: 28px;
-            border: 2px solid #1d6b6b;
-            box-shadow: 2px 2px 0 #7ec8c8;
-        }
-
-        .color-label {
-            font-size: 0.85rem;
-            font-weight: bold;
-            color: #1d6b6b;
-            letter-spacing: 0.5px;
-        }
-
-        /* ===== 爱好板块 双人版 ===== */
-        .hobby-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
-            margin-bottom: 22px;
-        }
-
+        /* ===== 爱好 ===== */
+        .hobby-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 22px; }
         .hobby-panel {
-            background: #e0f5f5;
-            border: 4px solid #3a9b9b;
-            padding: 14px 10px 12px;
-            box-shadow: 5px 5px 0 #7ec8c8;
+            background: #e0f5f5; border: 4px solid #3a9b9b;
+            padding: 14px 10px 12px; box-shadow: 5px 5px 0 #7ec8c8;
         }
-
-        .hobby-title {
-            font-size: 1rem;
-            font-weight: bold;
-            color: #1d6b6b;
-            margin-bottom: 10px;
-            text-align: center;
-        }
-
-        .hobby-list {
-            display: flex;
-            flex-direction: column;
-            gap: 7px;
-            margin-bottom: 10px;
-            min-height: 40px;
-        }
-
+        .hobby-title { font-size: 1rem; font-weight: bold; color: #1d6b6b; margin-bottom: 10px; text-align: center; display: flex; align-items: center; justify-content: center; gap: 6px; }
+        .hobby-list { display: flex; flex-direction: column; gap: 7px; margin-bottom: 10px; min-height: 40px; }
         .hobby-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            background: #f0fbfb;
-            border: 2px solid #3a9b9b;
-            padding: 6px 10px;
-            box-shadow: 2px 2px 0 #a0d4d4;
-            font-size: 0.9rem;
-            color: #1d6b6b;
-            font-weight: bold;
+            display: flex; align-items: center; justify-content: space-between;
+            background: #f0fbfb; border: 2px solid #3a9b9b; padding: 6px 10px;
+            box-shadow: 2px 2px 0 #a0d4d4; font-size: 0.9rem; color: #1d6b6b; font-weight: bold;
         }
-
-        .hobby-item .hobby-emoji {
-            margin-right: 6px;
-        }
-
+        .hobby-item .hobby-left { display: flex; align-items: center; }
         .hobby-delete {
-            background: #ff9e9e;
-            border: 2px solid #d44;
-            color: #8b1a1a;
-            font-weight: bold;
-            font-size: 0.8rem;
-            padding: 2px 8px;
-            cursor: pointer;
-            box-shadow: 2px 2px 0 #d48a8a;
-            font-family: 'Courier New', monospace;
+            background: #ff9e9e; border: 2px solid #d44; color: #8b1a1a;
+            font-weight: bold; font-size: 0.8rem; padding: 2px 8px;
+            cursor: pointer; box-shadow: 2px 2px 0 #d48a8a; font-family: 'Courier New', monospace;
         }
-
-        .hobby-delete:active {
-            transform: translate(2px, 2px);
-            box-shadow: 0 0 0 #d48a8a;
-        }
-
-        .hobby-empty {
-            color: #7ec8c8;
-            font-size: 0.85rem;
-            font-style: italic;
-            text-align: center;
-            padding: 6px;
-        }
-
-        .hobby-add-area {
-            display: flex;
-            gap: 6px;
-        }
-
+        .hobby-delete:active { transform: translate(2px, 2px); box-shadow: 0 0 0 #d48a8a; }
+        .hobby-empty { color: #7ec8c8; font-size: 0.85rem; font-style: italic; text-align: center; padding: 6px; }
+        .hobby-add-area { display: flex; gap: 6px; }
         .hobby-input {
-            flex: 1;
-            padding: 6px 8px;
-            border: 2px solid #3a9b9b;
-            background: #f0fbfb;
-            font-family: 'Courier New', monospace;
-            font-size: 0.85rem;
-            color: #1d6b6b;
-            outline: none;
-            box-shadow: inset 2px 2px 0 #d4f0f0;
-            min-width: 0;
+            flex: 1; padding: 6px 8px; border: 2px solid #3a9b9b;
+            background: #f0fbfb; font-family: 'Courier New', monospace;
+            font-size: 0.85rem; color: #1d6b6b; outline: none;
+            box-shadow: inset 2px 2px 0 #d4f0f0; min-width: 0;
         }
-
-        .hobby-input:focus {
-            border-color: #1d6b6b;
-            background: #fff;
-        }
-
+        .hobby-input:focus { border-color: #1d6b6b; background: #fff; }
         .hobby-add-btn {
-            background: #b2e0e0;
-            border: 2px solid #1d6b6b;
-            padding: 6px 10px;
-            font-family: 'Courier New', monospace;
-            font-weight: bold;
-            font-size: 0.85rem;
-            color: #1d6b6b;
-            cursor: pointer;
-            box-shadow: 2px 2px 0 #7ec8c8;
-            white-space: nowrap;
+            background: #b2e0e0; border: 2px solid #1d6b6b;
+            padding: 6px 10px; font-family: 'Courier New', monospace;
+            font-weight: bold; font-size: 0.85rem; color: #1d6b6b;
+            cursor: pointer; box-shadow: 2px 2px 0 #7ec8c8; white-space: nowrap;
         }
+        .hobby-add-btn:active { transform: translate(2px, 2px); box-shadow: 0 0 0 #7ec8c8; }
 
-        .hobby-add-btn:active {
-            transform: translate(2px, 2px);
-            box-shadow: 0 0 0 #7ec8c8;
-        }
-
-        /* ===== 留言板 双人版 ===== */
-        .message-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
-            margin-bottom: 18px;
-        }
-
+        /* ===== 留言板 ===== */
+        .message-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 18px; }
         .message-panel {
-            background: #e0f5f5;
-            border: 4px solid #3a9b9b;
-            padding: 14px 12px;
-            box-shadow: 5px 5px 0 #7ec8c8;
-            display: flex;
-            flex-direction: column;
+            background: #e0f5f5; border: 4px solid #3a9b9b;
+            padding: 14px 12px; box-shadow: 5px 5px 0 #7ec8c8;
+            display: flex; flex-direction: column;
         }
-
         .message-panel-title {
-            font-size: 1rem;
-            font-weight: bold;
-            color: #1d6b6b;
-            margin-bottom: 10px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
+            font-size: 1rem; font-weight: bold; color: #1d6b6b;
+            margin-bottom: 10px; display: flex; align-items: center; gap: 6px;
         }
-
-        .message-input-row {
-            display: flex;
-            gap: 6px;
-            margin-bottom: 10px;
-        }
-
+        .message-input-row { display: flex; gap: 6px; margin-bottom: 10px; }
         .message-input {
-            flex: 1;
-            padding: 8px 10px;
-            border: 2px solid #3a9b9b;
-            background: #f0fbfb;
-            font-family: 'Courier New', monospace;
-            font-size: 0.9rem;
-            color: #1d6b6b;
-            outline: none;
-            box-shadow: inset 2px 2px 0 #d4f0f0;
-            resize: none;
-            min-height: 50px;
+            flex: 1; padding: 8px 10px; border: 2px solid #3a9b9b;
+            background: #f0fbfb; font-family: 'Courier New', monospace;
+            font-size: 0.9rem; color: #1d6b6b; outline: none;
+            box-shadow: inset 2px 2px 0 #d4f0f0; resize: none; min-height: 50px;
         }
-
-        .message-input:focus {
-            border-color: #1d6b6b;
-            background: #fff;
-        }
-
+        .message-input:focus { border-color: #1d6b6b; background: #fff; }
         .message-send-btn {
-            background: #b2e0e0;
-            border: 3px solid #1d6b6b;
-            padding: 6px 12px;
-            font-family: 'Courier New', monospace;
-            font-weight: bold;
-            font-size: 0.85rem;
-            color: #1d6b6b;
-            cursor: pointer;
-            box-shadow: 3px 3px 0 #7ec8c8;
-            white-space: nowrap;
-            align-self: flex-start;
+            background: #b2e0e0; border: 3px solid #1d6b6b;
+            padding: 6px 12px; font-family: 'Courier New', monospace;
+            font-weight: bold; font-size: 0.85rem; color: #1d6b6b;
+            cursor: pointer; box-shadow: 3px 3px 0 #7ec8c8;
+            white-space: nowrap; align-self: flex-start;
         }
-
-        .message-send-btn:active {
-            transform: translate(2px, 2px);
-            box-shadow: 0 0 0 #7ec8c8;
-        }
-
+        .message-send-btn:active { transform: translate(2px, 2px); box-shadow: 0 0 0 #7ec8c8; }
         .message-list {
-            flex: 1;
-            max-height: 180px;
-            overflow-y: auto;
-            background: #f0fbfb;
-            border: 2px solid #3a9b9b;
-            padding: 8px;
-            box-shadow: inset 2px 2px 0 #d4f0f0;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
+            flex: 1; max-height: 180px; overflow-y: auto;
+            background: #f0fbfb; border: 2px solid #3a9b9b;
+            padding: 8px; box-shadow: inset 2px 2px 0 #d4f0f0;
+            display: flex; flex-direction: column; gap: 6px;
         }
-
         .msg-item {
-            background: #d4f0f0;
-            padding: 7px 10px;
-            border-left: 5px solid #3a9b9b;
-            font-size: 0.85rem;
-            color: #1d4d4d;
-            word-break: break-word;
-            box-shadow: 2px 2px 0 #a0d4d4;
-            font-family: 'Courier New', monospace;
+            background: #d4f0f0; padding: 7px 10px;
+            border-left: 5px solid #3a9b9b; font-size: 0.85rem;
+            color: #1d4d4d; word-break: break-word;
+            box-shadow: 2px 2px 0 #a0d4d4; font-family: 'Courier New', monospace;
         }
+        .msg-item .msg-time { font-size: 0.7rem; color: #7ec8c8; display: block; margin-top: 3px; }
+        .msg-empty { color: #7ec8c8; text-align: center; font-style: italic; padding: 8px; font-size: 0.85rem; }
+        .message-list::-webkit-scrollbar { width: 10px; }
+        .message-list::-webkit-scrollbar-track { background: #d4f0f0; border: 1px solid #3a9b9b; }
+        .message-list::-webkit-scrollbar-thumb { background: #7ec8c8; border: 2px solid #1d6b6b; }
 
-        .msg-item .msg-time {
-            font-size: 0.7rem;
-            color: #7ec8c8;
-            display: block;
-            margin-top: 3px;
-        }
-
-        .msg-empty {
-            color: #7ec8c8;
-            text-align: center;
-            font-style: italic;
-            padding: 8px;
-            font-size: 0.85rem;
-        }
-
-        /* 滚动条 */
-        .message-list::-webkit-scrollbar {
-            width: 10px;
-        }
-        .message-list::-webkit-scrollbar-track {
-            background: #d4f0f0;
-            border: 1px solid #3a9b9b;
-        }
-        .message-list::-webkit-scrollbar-thumb {
-            background: #7ec8c8;
-            border: 2px solid #1d6b6b;
-        }
-
-        /* ===== 搜索彩蛋区域 ===== */
+        /* ===== 搜索彩蛋 ===== */
         .search-egg-section {
-            background: #e0f5f5;
-            border: 4px solid #3a9b9b;
-            padding: 18px 16px 16px;
-            box-shadow: 5px 5px 0 #7ec8c8;
-            margin-bottom: 18px;
+            background: #e0f5f5; border: 4px solid #3a9b9b;
+            padding: 18px 16px 16px; box-shadow: 5px 5px 0 #7ec8c8; margin-bottom: 18px;
         }
-
         .search-egg-title {
-            font-size: 1rem;
-            font-weight: bold;
-            color: #1d6b6b;
-            margin-bottom: 12px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
+            font-size: 1rem; font-weight: bold; color: #1d6b6b;
+            margin-bottom: 12px; display: flex; align-items: center; gap: 8px;
         }
-
-        .search-egg-row {
-            display: flex;
-            gap: 8px;
-            margin-bottom: 14px;
-        }
-
+        .search-egg-row { display: flex; gap: 8px; margin-bottom: 14px; }
         .egg-search-input {
-            flex: 1;
-            padding: 10px 14px;
-            border: 3px solid #3a9b9b;
-            background: #f0fbfb;
-            font-family: 'Courier New', monospace;
-            font-size: 1rem;
-            color: #1d6b6b;
-            outline: none;
+            flex: 1; padding: 10px 14px; border: 3px solid #3a9b9b;
+            background: #f0fbfb; font-family: 'Courier New', monospace;
+            font-size: 1rem; color: #1d6b6b; outline: none;
             box-shadow: inset 3px 3px 0 #d4f0f0;
         }
-
-        .egg-search-input:focus {
-            border-color: #1d6b6b;
-            background: #fff;
-        }
-
+        .egg-search-input:focus { border-color: #1d6b6b; background: #fff; }
         .egg-search-btn {
-            background: #b2e0e0;
-            border: 3px solid #1d6b6b;
-            padding: 10px 18px;
-            font-family: 'Courier New', monospace;
-            font-weight: bold;
-            font-size: 1rem;
-            color: #1d6b6b;
-            cursor: pointer;
-            box-shadow: 4px 4px 0 #7ec8c8;
-            white-space: nowrap;
+            background: #b2e0e0; border: 3px solid #1d6b6b;
+            padding: 10px 18px; font-family: 'Courier New', monospace;
+            font-weight: bold; font-size: 1rem; color: #1d6b6b;
+            cursor: pointer; box-shadow: 4px 4px 0 #7ec8c8; white-space: nowrap;
         }
+        .egg-search-btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 #7ec8c8; }
 
-        .egg-search-btn:active {
-            transform: translate(3px, 3px);
-            box-shadow: 1px 1px 0 #7ec8c8;
-        }
-
-        /* 空白弹框——小狗出现的地方 */
         .dog-popup-box {
-            min-height: 90px;
-            background: #f0fbfb;
-            border: 3px dashed #a0d4d4;
-            box-shadow: inset 3px 3px 0 #d4f0f0;
-            padding: 16px 18px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            transition: all 0.2s ease;
+            min-height: 120px; background: #f0fbfb;
+            border: 3px dashed #a0d4d4; box-shadow: inset 3px 3px 0 #d4f0f0;
+            padding: 16px 18px; display: flex; align-items: center;
+            justify-content: center; text-align: center; transition: all 0.2s ease;
         }
-
         .dog-popup-box.active {
-            border-color: #3a9b9b;
-            background: #ffffff;
+            border-color: #3a9b9b; background: #ffffff;
             box-shadow: inset 3px 3px 0 #b2e0e0, 0 0 0 3px #d4f0f0;
         }
-
-        .dog-popup-text {
-            font-size: 1.1rem;
-            font-weight: bold;
-            color: #1d6b6b;
-            letter-spacing: 1px;
-            line-height: 1.8;
-            word-break: break-word;
+        .dog-popup-content {
+            display: flex; flex-direction: column; align-items: center; gap: 10px;
         }
-
-        .dog-popup-text .dog-emoji {
-            display: inline-block;
-            font-size: 2.2rem;
-            margin-right: 8px;
-            vertical-align: middle;
-            filter: drop-shadow(2px 2px 0 #a0d4d4);
+        .dog-popup-img {
+            max-width: 180px; max-height: 180px;
+            object-fit: contain;
+            filter: drop-shadow(3px 3px 0 #a0d4d4);
             animation: dogWiggle 0.6s ease-in-out;
         }
-
+        .dog-popup-text {
+            font-size: 1.05rem; font-weight: bold; color: #1d6b6b;
+            letter-spacing: 1px; line-height: 1.6; word-break: break-word;
+        }
         @keyframes dogWiggle {
             0%, 100% { transform: rotate(0deg); }
-            25% { transform: rotate(-6deg); }
-            75% { transform: rotate(6deg); }
+            25% { transform: rotate(-5deg); }
+            75% { transform: rotate(5deg); }
         }
-
         .dog-popup-placeholder {
-            color: #a0d4d4;
-            font-size: 0.95rem;
-            font-style: italic;
-            letter-spacing: 1px;
+            color: #a0d4d4; font-size: 0.95rem; font-style: italic; letter-spacing: 1px;
+            display: flex; flex-direction: column; align-items: center; gap: 8px;
         }
 
-        /* 装饰行 */
+        /* 底部装饰 */
         .deco-row {
-            display: flex;
-            justify-content: center;
-            gap: 18px;
-            margin: 16px 0 4px;
-            font-size: 2.2rem;
-            filter: drop-shadow(3px 3px 0 #a0d4d4);
-            letter-spacing: 6px;
+            display: flex; justify-content: center; gap: 16px;
+            margin: 16px 0 4px; filter: drop-shadow(3px 3px 0 #a0d4d4);
         }
+        .deco-row .dog-icon { width: 34px; height: 34px; }
 
-        /* 小屏适配 */
         @media (max-width: 650px) {
-            .color-mood-grid,
-            .hobby-grid,
-            .message-grid {
-                grid-template-columns: 1fr;
-            }
-            .color-btn { width: 40px; height: 40px; }
-            .deco-row { font-size: 1.8rem; gap: 10px; }
+            .color-mood-grid, .hobby-grid, .message-grid { grid-template-columns: 1fr; }
+            .color-btn { width: 38px; height: 38px; }
             .search-egg-row { flex-direction: column; }
             .egg-search-btn { width: 100%; }
+            .dog-popup-img { max-width: 130px; max-height: 130px; }
         }
     </style>
 </head>
 <body>
+    <!-- ===== 背景视频 ===== -->
+    <video class="bg-video" autoplay muted loop playsinline>
+        <source src="p.mp4" type="video/mp4">
+    </video>
+
     <div class="pixel-box">
-        <!-- 线条小狗装饰 -->
-        <div class="pixel-dog">🐕🐕🐕</div>
+        <!-- 顶部：1.png 和 2.png 交替 -->
+        <div class="pixel-dog">
+            <img src="1.png" alt="黄色线条小狗" class="dog-icon">
+            <img src="2.png" alt="白色线条小狗" class="dog-icon">
+            <img src="1.png" alt="黄色线条小狗" class="dog-icon">
+        </div>
 
         <div class="center">
             <span class="subhead">✨ 今天也要汪汪开心呀 ✨</span>
         </div>
 
-        <!-- ===== 颜色心情 双人版 ===== -->
+        <!-- ===== 颜色心情 ===== -->
         <div class="color-mood-grid">
-            <!-- 我的颜色心情 -->
             <div class="color-mood-card">
                 <div class="color-mood-title">
-                    <span>🧑‍🎨 我的颜色</span>
+                    <img src="1.png" alt="我的头像" class="dog-icon">
+                    <span>我的颜色</span>
                 </div>
                 <div class="color-buttons" id="myColorButtons">
-                    <button class="color-btn" style="background:#6ec6c6;" data-color="#6ec6c6" data-label="开心" title="开心"></button>
-                    <button class="color-btn" style="background:#4a9e9e;" data-color="#4a9e9e" data-label="还不错" title="还不错"></button>
-                    <button class="color-btn" style="background:#2d7676;" data-color="#2d7676" data-label="小累" title="小累"></button>
-                    <button class="color-btn" style="background:#1a4d4d;" data-color="#1a4d4d" data-label="难过" title="难过"></button>
-                    <button class="color-btn" style="background:#a8e6e6;" data-color="#a8e6e6" data-label="超开心" title="超开心"></button>
-                    <button class="color-btn" style="background:#3a8a8a;" data-color="#3a8a8a" data-label="平静" title="平静"></button>
+                    <button class="color-btn" style="background:#000000;" data-color="#000000" data-label="难过" title="难过"></button>
+                    <button class="color-btn" style="background:#1a3a6b;" data-color="#1a3a6b" data-label="不开心" title="不开心"></button>
+                    <button class="color-btn" style="background:#c8b8e8;" data-color="#c8b8e8" data-label="小累" title="小累"></button>
+                    <button class="color-btn" style="background:#ffffff; border-color:#999;" data-color="#ffffff" data-label="平静" title="平静"></button>
+                    <button class="color-btn" style="background:#f5d742;" data-color="#f5d742" data-label="还不错" title="还不错"></button>
+                    <button class="color-btn" style="background:#f5a742;" data-color="#f5a742" data-label="开心" title="开心"></button>
+                    <button class="color-btn" style="background:#e84a3a;" data-color="#e84a3a" data-label="超棒的" title="超棒的"></button>
                 </div>
                 <div class="color-display" id="myColorDisplay">
-                    <div class="color-swatch-big" id="mySwatch" style="background:#6ec6c6;"></div>
-                    <span class="color-label" id="myColorLabel">开心</span>
+                    <div class="color-swatch-big" id="mySwatch" style="background:#000000;"></div>
+                    <span class="color-label" id="myColorLabel">难过</span>
                 </div>
             </div>
 
-            <!-- 她的颜色心情 -->
             <div class="color-mood-card">
                 <div class="color-mood-title">
-                    <span>👩‍🎨 她的颜色</span>
+                    <img src="2.png" alt="她的头像" class="dog-icon">
+                    <span>她的颜色</span>
                 </div>
                 <div class="color-buttons" id="herColorButtons">
-                    <button class="color-btn" style="background:#6ec6c6;" data-color="#6ec6c6" data-label="开心" title="开心"></button>
-                    <button class="color-btn" style="background:#4a9e9e;" data-color="#4a9e9e" data-label="还不错" title="还不错"></button>
-                    <button class="color-btn" style="background:#2d7676;" data-color="#2d7676" data-label="小累" title="小累"></button>
-                    <button class="color-btn" style="background:#1a4d4d;" data-color="#1a4d4d" data-label="难过" title="难过"></button>
-                    <button class="color-btn" style="background:#a8e6e6;" data-color="#a8e6e6" data-label="超开心" title="超开心"></button>
-                    <button class="color-btn" style="background:#3a8a8a;" data-color="#3a8a8a" data-label="平静" title="平静"></button>
+                    <button class="color-btn" style="background:#000000;" data-color="#000000" data-label="难过" title="难过"></button>
+                    <button class="color-btn" style="background:#1a3a6b;" data-color="#1a3a6b" data-label="不开心" title="不开心"></button>
+                    <button class="color-btn" style="background:#c8b8e8;" data-color="#c8b8e8" data-label="小累" title="小累"></button>
+                    <button class="color-btn" style="background:#ffffff; border-color:#999;" data-color="#ffffff" data-label="平静" title="平静"></button>
+                    <button class="color-btn" style="background:#f5d742;" data-color="#f5d742" data-label="还不错" title="还不错"></button>
+                    <button class="color-btn" style="background:#f5a742;" data-color="#f5a742" data-label="开心" title="开心"></button>
+                    <button class="color-btn" style="background:#e84a3a;" data-color="#e84a3a" data-label="超棒的" title="超棒的"></button>
                 </div>
                 <div class="color-display" id="herColorDisplay">
-                    <div class="color-swatch-big" id="herSwatch" style="background:#6ec6c6;"></div>
-                    <span class="color-label" id="herColorLabel">开心</span>
+                    <div class="color-swatch-big" id="herSwatch" style="background:#000000;"></div>
+                    <span class="color-label" id="herColorLabel">难过</span>
                 </div>
             </div>
         </div>
 
-        <!-- ===== 爱好板块 双人版 ===== -->
+        <!-- ===== 爱好 ===== -->
         <div class="hobby-grid">
-            <!-- 我的爱好 -->
             <div class="hobby-panel">
-                <div class="hobby-title">🧑‍🎨 我的爱好</div>
+                <div class="hobby-title">
+                    <img src="1.png" alt="我的头像" class="dog-icon">
+                    <span>我的爱好</span>
+                </div>
                 <div class="hobby-list" id="myHobbyList"></div>
                 <div class="hobby-add-area">
                     <input type="text" class="hobby-input" id="myHobbyInput" placeholder="添加爱好..." maxlength="12">
                     <button class="hobby-add-btn" id="myHobbyAddBtn">+ 添加</button>
                 </div>
             </div>
-
-            <!-- 她的爱好 -->
             <div class="hobby-panel">
-                <div class="hobby-title">👩‍🎨 她的爱好</div>
+                <div class="hobby-title">
+                    <img src="2.png" alt="她的头像" class="dog-icon">
+                    <span>她的爱好</span>
+                </div>
                 <div class="hobby-list" id="herHobbyList"></div>
                 <div class="hobby-add-area">
                     <input type="text" class="hobby-input" id="herHobbyInput" placeholder="添加爱好..." maxlength="12">
@@ -604,26 +333,30 @@
             </div>
         </div>
 
-        <!-- ===== 搜索彩蛋区域（新增） ===== -->
+        <!-- ===== 搜索彩蛋 ===== -->
         <div class="search-egg-section">
             <div class="search-egg-title">🔍 小狗搜索 · 对小狗说点什么吧</div>
             <div class="search-egg-row">
-                <input type="text" class="egg-search-input" id="eggSearchInput" placeholder="输入：在干嘛 / 不开心 / 睡不着 ...">
+                <input type="text" class="egg-search-input" id="eggSearchInput" value="" placeholder="输入：在干嘛 / 不开心 / 睡不着 ...">
                 <button class="egg-search-btn" id="eggSearchBtn">🐾 搜索</button>
             </div>
-            <!-- 空白框：小狗弹出来的地方 -->
             <div class="dog-popup-box" id="dogPopupBox">
-                <div class="dog-popup-text" id="dogPopupText">
-                    <span class="dog-popup-placeholder">🐕 小狗在这里等你...</span>
+                <div class="dog-popup-content" id="dogPopupContent">
+                    <div class="dog-popup-placeholder">
+                        <img src="1.png" alt="小狗" class="dog-popup-img" style="animation:none; max-width:100px; max-height:100px;">
+                        <span>小狗在这里等你...</span>
+                    </div>
                 </div>
             </div>
         </div>
 
         <!-- ===== 双人留言板 ===== -->
         <div class="message-grid">
-            <!-- 我的留言 -->
             <div class="message-panel">
-                <div class="message-panel-title">📝 我的留言</div>
+                <div class="message-panel-title">
+                    <img src="1.png" alt="我的头像" class="dog-icon">
+                    <span>我的留言</span>
+                </div>
                 <div class="message-input-row">
                     <textarea class="message-input" id="myMsgInput" placeholder="写点什么..."></textarea>
                 </div>
@@ -632,10 +365,11 @@
                     <div class="msg-empty">✨ 还没有留言 ✨</div>
                 </div>
             </div>
-
-            <!-- 她的留言 -->
             <div class="message-panel">
-                <div class="message-panel-title">📝 她的留言</div>
+                <div class="message-panel-title">
+                    <img src="2.png" alt="她的头像" class="dog-icon">
+                    <span>她的留言</span>
+                </div>
                 <div class="message-input-row">
                     <textarea class="message-input" id="herMsgInput" placeholder="写点什么..."></textarea>
                 </div>
@@ -646,42 +380,36 @@
             </div>
         </div>
 
-        <!-- 装饰行 -->
+        <!-- 底部装饰 -->
         <div class="deco-row">
-            <span>🐕</span>
-            <span>🦴</span>
-            <span>🐾</span>
-            <span>🌿</span>
+            <img src="1.png" alt="黄色小狗" class="dog-icon">
+            <img src="2.png" alt="白色小狗" class="dog-icon">
+            <img src="1.png" alt="黄色小狗" class="dog-icon">
+            <img src="2.png" alt="白色小狗" class="dog-icon">
         </div>
     </div>
 
     <script>
         (function() {
-            // ========== 颜色心情 双人版 ==========
+            // ===== 颜色心情 =====
             function initColorMood(prefix, storageKey) {
                 const buttons = document.querySelectorAll(`#${prefix}ColorButtons .color-btn`);
                 const swatch = document.getElementById(`${prefix}Swatch`);
                 const label = document.getElementById(`${prefix}ColorLabel`);
-
                 if (buttons.length > 0) {
                     buttons[0].classList.add('selected');
                     swatch.style.background = buttons[0].dataset.color;
                     label.textContent = buttons[0].dataset.label;
                 }
-
                 buttons.forEach(btn => {
                     btn.addEventListener('click', function() {
                         buttons.forEach(b => b.classList.remove('selected'));
                         this.classList.add('selected');
                         swatch.style.background = this.dataset.color;
                         label.textContent = this.dataset.label;
-                        localStorage.setItem(storageKey, JSON.stringify({
-                            color: this.dataset.color,
-                            label: this.dataset.label
-                        }));
+                        localStorage.setItem(storageKey, JSON.stringify({ color: this.dataset.color, label: this.dataset.label }));
                     });
                 });
-
                 const saved = localStorage.getItem(storageKey);
                 if (saved) {
                     try {
@@ -691,34 +419,26 @@
                                 btn.classList.add('selected');
                                 swatch.style.background = color;
                                 label.textContent = savedLabel;
-                            } else {
-                                btn.classList.remove('selected');
-                            }
+                            } else { btn.classList.remove('selected'); }
                         });
                     } catch (e) {}
                 }
             }
-
             initColorMood('my', 'lineDogMyColor');
             initColorMood('her', 'lineDogHerColor');
 
-            // ========== 爱好板块 双人版 ==========
+            // ===== 爱好 =====
             const DEFAULT_MY_HOBBIES = ['手工', '骑车', '游戏'];
             const DEFAULT_HER_HOBBIES = ['逛街', '追剧', '拍照'];
-
             function loadHobbies(key, defaults) {
                 const stored = localStorage.getItem(key);
-                if (stored) {
-                    try { return JSON.parse(stored); } catch (e) {}
-                }
+                if (stored) { try { return JSON.parse(stored); } catch (e) {} }
                 return defaults.slice();
             }
+            function saveHobbies(key, arr) { localStorage.setItem(key, JSON.stringify(arr)); }
+            function escapeHtml(text) { const d = document.createElement('div'); d.textContent = text; return d.innerHTML; }
 
-            function saveHobbies(key, arr) {
-                localStorage.setItem(key, JSON.stringify(arr));
-            }
-
-            function renderHobbies(containerId, hobbiesArr, listKey) {
+            function renderHobbies(containerId, hobbiesArr, listKey, dogImg) {
                 const container = document.getElementById(containerId);
                 container.innerHTML = '';
                 if (!hobbiesArr || hobbiesArr.length === 0) {
@@ -728,95 +448,65 @@
                 hobbiesArr.forEach((hobby, idx) => {
                     const div = document.createElement('div');
                     div.className = 'hobby-item';
-                    div.innerHTML = `<span><span class="hobby-emoji">🐾</span>${escapeHtml(hobby)}</span>`;
+                    div.innerHTML = `<span class="hobby-left"><img src="${dogImg}" alt="小狗" class="dog-icon-sm">${escapeHtml(hobby)}</span>`;
                     const delBtn = document.createElement('button');
                     delBtn.className = 'hobby-delete';
                     delBtn.textContent = '✕';
                     delBtn.addEventListener('click', function() {
                         hobbiesArr.splice(idx, 1);
                         saveHobbies(listKey, hobbiesArr);
-                        renderHobbies(containerId, hobbiesArr, listKey);
+                        renderHobbies(containerId, hobbiesArr, listKey, dogImg);
                     });
                     div.appendChild(delBtn);
                     container.appendChild(div);
                 });
             }
 
-            function escapeHtml(text) {
-                const div = document.createElement('div');
-                div.textContent = text;
-                return div.innerHTML;
-            }
-
-            // 初始化我的爱好
             let myHobbies = loadHobbies('lineDogMyHobbies', DEFAULT_MY_HOBBIES);
             const myHobbyInput = document.getElementById('myHobbyInput');
             const myHobbyAddBtn = document.getElementById('myHobbyAddBtn');
-
-            renderHobbies('myHobbyList', myHobbies, 'lineDogMyHobbies');
-
+            renderHobbies('myHobbyList', myHobbies, 'lineDogMyHobbies', '1.png');
             myHobbyAddBtn.addEventListener('click', function() {
                 const val = myHobbyInput.value.trim();
                 if (!val) return;
-                if (myHobbies.includes(val)) {
-                    alert('这个爱好已经有啦～');
-                    return;
-                }
+                if (myHobbies.includes(val)) { alert('这个爱好已经有啦～'); return; }
                 myHobbies.push(val);
                 saveHobbies('lineDogMyHobbies', myHobbies);
-                renderHobbies('myHobbyList', myHobbies, 'lineDogMyHobbies');
+                renderHobbies('myHobbyList', myHobbies, 'lineDogMyHobbies', '1.png');
                 myHobbyInput.value = '';
             });
-
             myHobbyInput.addEventListener('keydown', function(e) {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    myHobbyAddBtn.click();
-                }
+                if (e.key === 'Enter') { e.preventDefault(); myHobbyAddBtn.click(); }
             });
 
-            // 初始化她的爱好
             let herHobbies = loadHobbies('lineDogHerHobbies', DEFAULT_HER_HOBBIES);
             const herHobbyInput = document.getElementById('herHobbyInput');
             const herHobbyAddBtn = document.getElementById('herHobbyAddBtn');
-
-            renderHobbies('herHobbyList', herHobbies, 'lineDogHerHobbies');
-
+            renderHobbies('herHobbyList', herHobbies, 'lineDogHerHobbies', '2.png');
             herHobbyAddBtn.addEventListener('click', function() {
                 const val = herHobbyInput.value.trim();
                 if (!val) return;
-                if (herHobbies.includes(val)) {
-                    alert('这个爱好已经有啦～');
-                    return;
-                }
+                if (herHobbies.includes(val)) { alert('这个爱好已经有啦～'); return; }
                 herHobbies.push(val);
                 saveHobbies('lineDogHerHobbies', herHobbies);
-                renderHobbies('herHobbyList', herHobbies, 'lineDogHerHobbies');
+                renderHobbies('herHobbyList', herHobbies, 'lineDogHerHobbies', '2.png');
                 herHobbyInput.value = '';
             });
-
             herHobbyInput.addEventListener('keydown', function(e) {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    herHobbyAddBtn.click();
-                }
+                if (e.key === 'Enter') { e.preventDefault(); herHobbyAddBtn.click(); }
             });
 
-            // ========== 双人留言板 ==========
+            // ===== 留言板 =====
             function initMessageBoard(prefix, storageKey) {
                 const listEl = document.getElementById(`${prefix}MsgList`);
                 const inputEl = document.getElementById(`${prefix}MsgInput`);
                 const sendBtn = document.getElementById(`${prefix}MsgSendBtn`);
-
                 function loadMessages() {
                     const stored = localStorage.getItem(storageKey);
                     let messages = [];
-                    if (stored) {
-                        try { messages = JSON.parse(stored); } catch (e) {}
-                    }
+                    if (stored) { try { messages = JSON.parse(stored); } catch (e) {} }
                     renderMessages(messages);
                 }
-
                 function renderMessages(messages) {
                     listEl.innerHTML = '';
                     if (!messages || messages.length === 0) {
@@ -831,13 +521,10 @@
                     });
                     listEl.scrollTop = listEl.scrollHeight;
                 }
-
                 function saveMessage(content) {
                     const stored = localStorage.getItem(storageKey);
                     let messages = [];
-                    if (stored) {
-                        try { messages = JSON.parse(stored); } catch (e) {}
-                    }
+                    if (stored) { try { messages = JSON.parse(stored); } catch (e) {} }
                     const now = new Date();
                     const timeStr = `${now.getFullYear()}/${now.getMonth()+1}/${now.getDate()} ${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`;
                     messages.push({ content, time: timeStr });
@@ -845,105 +532,91 @@
                     localStorage.setItem(storageKey, JSON.stringify(messages));
                     renderMessages(messages);
                 }
-
                 sendBtn.addEventListener('click', function() {
                     const text = inputEl.value.trim();
-                    if (!text) {
-                        alert('写点内容再发送吧～ (｡•́︿•̀｡)');
-                        return;
-                    }
+                    if (!text) { alert('写点内容再发送吧～ (｡•́︿•̀｡)'); return; }
                     saveMessage(text);
                     inputEl.value = '';
                 });
-
                 inputEl.addEventListener('keydown', function(e) {
-                    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-                        e.preventDefault();
-                        sendBtn.click();
-                    }
+                    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); sendBtn.click(); }
                 });
-
                 loadMessages();
             }
-
             initMessageBoard('my', 'lineDogMyMessages');
             initMessageBoard('her', 'lineDogHerMessages');
 
-            // ========== 搜索彩蛋功能 ==========
-            const eggSearchInput = document.getElementById('eggSearchInput');
-            const eggSearchBtn = document.getElementById('eggSearchBtn');
-            const dogPopupBox = document.getElementById('dogPopupBox');
-            const dogPopupText = document.getElementById('dogPopupText');
+            // ===== 搜索彩蛋：图片映射 =====
+            // 4.png -> 安慰；10.png -> 想你；3、5、6、7、8、9 -> 随机
+            const IMG_COMFORT = '4.png';
+            const IMG_MISS = '10.png';
+            const IMG_RANDOM = ['3.png', '5.png', '6.png', '7.png', '8.png', '9.png'];
 
-            // 关键词分组
             const KEYWORDS_MISS = ['在干嘛', '在干什么', '干嘛呢', '在吗', '想我', '想我吗', '在做什么', '做什么呢'];
             const KEYWORDS_CALL = ['有一点累', '累', '不开心', '难过', '睡不着', '失眠', '心情不好', '不舒服', '伤心'];
 
-            // 随机文案池
-            const RANDOM_REPLIES = [
-                '我想你啦！',
-                '今天做的饭也很好吃！',
-                '你在干嘛呀？',
-                '今天有没有想小狗？',
-                '要照顾好自己呀！',
-                '汪汪！小狗一直陪着你～',
-                '记得多喝水哦！',
-                '今天也要开开心心的！',
-                '小狗给你一个大大的拥抱！',
-                '你是最棒的！'
-            ];
+            const TEXT_MISS = '在想你 💙';
+            const TEXT_COMFORT = '立刻给我打电话！📞';
+            const TEXT_RANDOM = ['我想你啦！', '今天做的饭也很好吃！', '你在干嘛呀？', '今天有没有想小狗？', '要照顾好自己呀！', '汪汪！小狗一直陪着你～', '记得多喝水哦！', '今天也要开开心心的！', '小狗给你一个大大的拥抱！', '你是最棒的！'];
 
-            // 显示小狗弹窗
-            function showDogMessage(text, emoji) {
+            const eggSearchInput = document.getElementById('eggSearchInput');
+            const eggSearchBtn = document.getElementById('eggSearchBtn');
+            const dogPopupBox = document.getElementById('dogPopupBox');
+            const dogPopupContent = document.getElementById('dogPopupContent');
+
+            function showDogPopup(imgSrc, text) {
                 dogPopupBox.classList.add('active');
-                dogPopupText.innerHTML = `<span class="dog-emoji">${emoji}</span>${escapeHtml(text)}`;
-                // 重新触发动画
-                const emojiEl = dogPopupText.querySelector('.dog-emoji');
-                if (emojiEl) {
-                    emojiEl.style.animation = 'none';
-                    void emojiEl.offsetWidth;
-                    emojiEl.style.animation = 'dogWiggle 0.6s ease-in-out';
+                dogPopupContent.innerHTML = `
+                    <img src="${imgSrc}" alt="线条小狗" class="dog-popup-img">
+                    <div class="dog-popup-text">${escapeHtml(text)}</div>
+                `;
+                const imgEl = dogPopupContent.querySelector('.dog-popup-img');
+                if (imgEl) {
+                    imgEl.style.animation = 'none';
+                    void imgEl.offsetWidth;
+                    imgEl.style.animation = 'dogWiggle 0.6s ease-in-out';
                 }
             }
 
             function handleSearch() {
                 const query = eggSearchInput.value.trim().toLowerCase();
                 if (!query) {
-                    // 空搜索：重置为等待状态
                     dogPopupBox.classList.remove('active');
-                    dogPopupText.innerHTML = '<span class="dog-popup-placeholder">🐕 小狗在这里等你...</span>';
+                    dogPopupContent.innerHTML = `
+                        <div class="dog-popup-placeholder">
+                            <img src="1.png" alt="小狗" class="dog-popup-img" style="animation:none; max-width:100px; max-height:100px;">
+                            <span>小狗在这里等你...</span>
+                        </div>
+                    `;
                     return;
                 }
-
-                // 判断是否命中“在干嘛”类
                 const isMiss = KEYWORDS_MISS.some(k => query.includes(k.toLowerCase()));
-                // 判断是否命中“累/难过”类
                 const isCall = KEYWORDS_CALL.some(k => query.includes(k.toLowerCase()));
 
                 if (isMiss) {
-                    showDogMessage('在想你 💙', '🐕');
+                    showDogPopup(IMG_MISS, TEXT_MISS);
                 } else if (isCall) {
-                    showDogMessage('立刻给我打电话！📞', '🐕');
+                    showDogPopup(IMG_COMFORT, TEXT_COMFORT);
                 } else {
-                    // 随机
-                    const randomMsg = RANDOM_REPLIES[Math.floor(Math.random() * RANDOM_REPLIES.length)];
-                    showDogMessage(randomMsg, '🐕');
+                    const randomImg = IMG_RANDOM[Math.floor(Math.random() * IMG_RANDOM.length)];
+                    const randomText = TEXT_RANDOM[Math.floor(Math.random() * TEXT_RANDOM.length)];
+                    showDogPopup(randomImg, randomText);
                 }
             }
 
             eggSearchBtn.addEventListener('click', handleSearch);
             eggSearchInput.addEventListener('keydown', function(e) {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    handleSearch();
-                }
+                if (e.key === 'Enter') { e.preventDefault(); handleSearch(); }
             });
-
-            // 输入时如果清空，恢复占位
             eggSearchInput.addEventListener('input', function() {
                 if (!this.value.trim()) {
                     dogPopupBox.classList.remove('active');
-                    dogPopupText.innerHTML = '<span class="dog-popup-placeholder">🐕 小狗在这里等你...</span>';
+                    dogPopupContent.innerHTML = `
+                        <div class="dog-popup-placeholder">
+                            <img src="1.png" alt="小狗" class="dog-popup-img" style="animation:none; max-width:100px; max-height:100px;">
+                            <span>小狗在这里等你...</span>
+                        </div>
+                    `;
                 }
             });
         })();
